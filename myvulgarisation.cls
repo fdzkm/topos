@@ -1,5 +1,5 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{myvulgarisation}[2026/07/25 v1.0 My Vulgarisation Class with CTEX]
+\ProvidesClass{myvulgarisation}[2026/12/12 v1.1 My Vulgarisation Class with CTEX]
 
 %%%% Class options %%%% 
 %%%% Unknown options are passed directly to the article class %%%%
@@ -29,7 +29,12 @@
 \RequirePackage[T1]{fontenc} % encoding more letters such as French e accent aigu
 \RequirePackage[utf8]{inputenc}
 \RequirePackage[UTF8]{ctex} % NEED: add `!TEX TS-program = xelatex` to the beginning of the main .tex file
+\newcommand{\textsongti}[1]{\text{\songti #1}}
+\newcommand{\textheiti}[1]{\text{\heiti #1}}
+\newcommand{\textkaishu}[1]{\text{\kaishu #1}}
+\newcommand{\textfangsong}[1]{\text{\fangsong #1}}
 
+\RequirePackage{mathrsfs}
 \RequirePackage{amssymb}
 \RequirePackage{latexsym}
 % \RequirePackage{amsmath} % Already loaded by `ctex`
