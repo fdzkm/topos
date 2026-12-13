@@ -2,6 +2,28 @@
 
 \documentclass[twoside,12pt, british]{myvulgarisation}
 
+
+% Theorem Styles
+
+% Style pour les théorèmes, propositions, lemmes (texte en italique)
+\theoremstyle{plain}
+\newtheorem{theorem}{Théorème}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemme}
+\newtheorem{corollary}[theorem]{Corollaire}
+
+% Style pour les définitions et exemples (texte en romain/droit)
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Définition}
+\newtheorem{example}[theorem]{Exemple}
+
+% Style pour les remarques et notations (titre en italique, texte en romain)
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remarque}
+\newtheorem{notation}[theorem]{Notation}
+
+
+
 \SetMathAlphabet{\mathrm}{normal}{T1}{\sfdefault}{m}{n}
 \SetMathAlphabet{\mathrm}{bold}{T1}{\sfdefault}{bx}{n}
 \SetMathAlphabet{\mathbf}{normal}{T1}{\sfdefault}{bx}{n}
@@ -10,10 +32,19 @@
 \newcommand{\zhongguoren}{\textheiti{中国人}}
 \newcommand{\beijingren}{\textheiti{北京人}}
 
+\newcommand{\Ccal}{\mathcal{C}}
+\newcommand{\Ucal}{\mathcal{C}}
 \newcommand{\Uscr}{\mathscr{U}}
-\newcommand{\Set}{\mathbf{Set}}
+\newcommand\Set{\mathbf{Set}}
 \newcommand{\Top}{\mathbf{Top}}
+\newcommand{\Hom}{\mathrm{Hom}}
 
+\newcommand{\mybib}[2]{\expandafter\def\csname mybib@#1\endcsname{#2}}
+\newcommand{\fullcite}[1]{\csname mybib@#1\endcsname}
+\newcommand{\footcite}[1]{\footnote{\fullcite{#1}}}
+\mybib{connes2017topo}{A.~Connes, «~Un topo sur les topos~», Exposé présenté au \emph{Séminaire « Lectures grothendieckiennes »}.}
+
+	
 \title{Introduction à la théorie des topos \\ \Large{拓扑斯理论简介}}
 \author{sam\_z}
 \date{\today}
@@ -39,8 +70,183 @@
 
 \newpage
 
-\section{什么是拓扑空间？}
+\section*{Introduction}
 
+La théorie des \emph{topos} est une branche profonde des mathématiques modernes, située au carrefour de la géométrie algébrique, de la théorie des catégories et de la logique mathématique. Intuitivement, un topos est une catégorie particulière dont le comportement ressemble étroitement à celui de la catégorie des ensembles, que l'on dénote par $\Set$, ou encore à un << espace généralisé >> doté d'une logique interne provenante d'un << espace sous-jacent >>.
+
+À l'origine, les topos n'ont pas été conçus pour la logique, mais sont nés de questions de géométrie algébrique pure. On peut même dire, plus hardiment encore, qu'ils trouvent leur source dans le travail de rédaction et d'apprentissage d'Alexandre Grothendieck en algèbre homologique\footcite{connes2017topo}.
+
+Il y a quelques références vulgarisantes sur la notion de topos qui éclairent sous différents angles le rapport d'Alexandre Grothendieck à cette notion ainsi que son héritage intellectuel. Dans \cite{connes2017topo}, Alain Connes retrace le cheminement qui a conduit Grothendieck, à partir de l'algèbre homologique et de la théorie des faisceaux, à élaborer la notion de topos, et met en lumière la portée logique et philosophique des nuances que celle-ci introduit entre le vrai et le faux. Dans \cite{connes2026heritage}, s'appuyant sur sa préface aux \emph{Années cachées} et sur des souvenirs personnels, Connes revient sur les débuts mathématiques de Grothendieck, l'émergence des topos et son retrait après 1970 vers l'écologie, la critique de la technoscience et le mysticisme. Enfin, dans \cite{connes2022ombre}, Connes et Patrick Gauthier-Lafaye articulent la pensée des topos à la psychanalyse lacanienne autour de la notion d'un << topos sur l'inconscient >>.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction mathématique aux topos}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Cette section est en français et contient une présentation mathématique de base de la notion de topos.
+
+\subsection{Ensembles}
+
+Cette sous-section fixe les notions ensemblistes fondamentales et les problèmes de taille (univers de Grothendieck) nécessaires à la théorie des catégories.
+
+\begin{definition}[Catégorie des ensembles et univers]
+On note $\Set$ la catégorie des ensembles (petits relativement à un univers de Grothendieck fixé $\Ucal$), dont les objets sont les éléments de $\Ucal$ et les morphismes sont les applications entre ensembles.
+\end{definition}
+
+\begin{itemize}
+    \item Opérations élémentaires dans $\Set$ : produits cartésiens, sommes disjointes, produits fibrés et égaliseurs.
+    \item Propriété d'exponentiation : pour tous ensembles $A$ et $B$, l'ensemble des applications $B^A = \Hom_\Set(A, B)$ vérifie l'adjonction cartésienne $\Hom_\Set(C \times A, B) \cong \Hom_\Set(C, B^A)$.
+    \item Classification des sous-objets : tout sous-ensemble $S \subseteq E$ est uniquement déterminé par sa fonction caractéristique $\chi_S : E \to \{0, 1\}$.
+\end{itemize}
+
+\subsection{Espaces topologiques}
+
+Les espaces topologiques fournissent l'intuition géométrique première de la notion de faisceau et de topos.
+
+\begin{definition}[Espace topologique et treillis des ouverts]
+Un \emph{espace topologique} est un couple $(X, \mathcal{O}(X))$ où $X$ est un ensemble et $\mathcal{O}(X) \subseteq \mathcal{P}(X)$ est une famille de parties (appelées \emph{ouverts}) stable par unions quelconques et intersections finies.
+\end{definition}
+
+\begin{itemize}
+    \item Structure d'ordre : muni de l'inclusion, $\mathcal{O}(X)$ forme un \emph{cadre} (treillis complet distributif dans lequel les intersections finies distribuent sur les réunions arbitraires).
+    \item Applications continues : une application $f : X \to Y$ est continue si l'image réciproque $f^{-1} : \mathcal{O}(Y) \to \mathcal{O}(X)$ préserve les unions quelconques et les intersections finies.
+    \item Points et sobriété : distinction entre l'espace topologique $X$ et le treillis de ses ouverts $\mathcal{O}(X)$ (topologie sans points).
+\end{itemize}
+
+\subsection{Catégories}
+
+Cette partie rassemble le langage catégorique minimal permettant de généraliser les constructions ensemblistes et topologiques.
+
+\begin{definition}[Catégorie, foncteur et transformation naturelle]
+Une \emph{catégorie} $\mathcal{C}$ est la donnée d'une classe d'objets $\mathrm{Ob}(\mathcal{C})$, d'ensembles de morphismes $\Hom_{\mathcal{C}}(A, B)$, d'une loi de composition associative et d'identités $\mathrm{id}_A$. Un \emph{foncteur} $F : \mathcal{C} \to \mathcal{D}$ préserve les identités et la composition ; une \emph{transformation naturelle} $\alpha : F \Rightarrow G$ relie deux foncteurs de manière compatible aux morphismes.
+\end{definition}
+
+\begin{itemize}
+    \item \textbf{Limites et colimites} : objets initiaux et terminaux, produits, coproduits, produits fibrés, sommes amalgamées, égaliseurs et coégaliseurs.
+    \item \textbf{Adjonctions} : un couple de foncteurs $L : \mathcal{C} \rightleftarrows \mathcal{D} : R$ forme une adjonction ($L \dashv R$) lorsqu'il existe une bijection naturelle $\Hom_{\mathcal{D}}(L(C), D) \cong \Hom_{\mathcal{C}}(C, R(D))$.
+    \item \textbf{Exactitude} : commutation des adjoints à droite aux limites et des adjoints à gauche aux colimites.
+\end{itemize}
+
+\subsection{Préfaisceaux et lemme de Yoneda}
+
+Avant d'imposer des conditions de recollement, on étudie la catégorie des préfaisceaux sur une petite catégorie quelconque, qui joue le rôle de complétion libre par colimites.
+
+\begin{definition}[Catégorie des préfaisceaux]
+Soit $\mathcal{C}$ une petite catégorie. Un \emph{préfaisceau} sur $\mathcal{C}$ est un foncteur contravariant $P : \mathcal{C}^{\mathrm{op}} \to \Set$. On note $\widehat{\mathcal{C}} = \Set^{\mathcal{C}^{\mathrm{op}}}$ la catégorie des préfaisceaux sur $\mathcal{C}$, dont les morphismes sont les transformations naturelles.
+\end{definition}
+
+\begin{lemma}[Lemme de Yoneda]
+Soient $\mathcal{C}$ une petite catégorie, $C \in \mathrm{Ob}(\mathcal{C})$ et $P \in \widehat{\mathcal{C}}$. Notons $y(C) = \Hom_{\mathcal{C}}(-, C)$ le préfaisceau représentable associé à $C$. Alors il existe une bijection naturelle en $C$ et en $P$ :
+\[
+\Hom_{\widehat{\mathcal{C}}}(y(C), P) \cong P(C).
+\]
+En particulier, le \emph{plongement de Yoneda} $y : \mathcal{C} \hookrightarrow \widehat{\mathcal{C}}$ est pleinement fidèle.
+\end{lemma}
+
+\begin{itemize}
+    \item \textbf{Propriété universelle de $\widehat{\mathcal{C}}$} : tout préfaisceau $P$ est canoniquement colimite de préfaisceaux représentables (théorème de densité).
+    \item \textbf{Structure de $\widehat{\mathcal{C}}$} : la catégorie $\widehat{\mathcal{C}}$ est complète, cocomplète et cartésienne fermée (les limites et colimites se calculent point par point).
+\end{itemize}
+
+\subsection{Faisceaux et topos associés à un espace topologique}
+
+Soit $X$ un espace topologique et notons $\mathcal{O}(X)$ la catégorie dont les objets sont les ouverts de $X$ et où il existe un unique morphisme $V \to U$ si et seulement si $V \subseteq U$.
+
+\begin{definition}[Préfaisceau et faisceau]
+Un \emph{préfaisceau d'ensembles} sur $X$ est un foncteur contravariant $F : \mathcal{O}(X)^{\mathrm{op}} \to \Set$. Pour une inclusion $V \subseteq U$, l'application induite $\rho^U_V : F(U) \to F(V)$ est appelée \emph{application de restriction} et l'on note souvent $s|_V = \rho^U_V(s)$ pour toute section $s \in F(U)$.
+
+Un préfaisceau $F$ est un \emph{faisceau} si, pour tout ouvert $U \in \mathcal{O}(X)$ et tout recouvrement ouvert $U = \bigcup_{i \in I} U_i$, le diagramme suivant est un égaliseur dans $\Set$ :
+\[
+F(U) \longrightarrow \prod_{i \in I} F(U_i) \rightrightarrows \prod_{(i,j) \in I^2} F(U_i \cap U_j)
+\]
+où la première flèche est donnée par $s \mapsto (s|_{U_i})_{i \in I}$ et les deux flèches parallèles envoient $(s_i)_{i \in I}$ respectivement sur $(s_i|_{U_i \cap U_j})$ et $(s_j|_{U_i \cap U_j})$.
+\end{definition}
+
+Autrement dit, un faisceau est un préfaisceau satisfaisant les axiomes de \emph{séparation} (unicité du recollement) et de \emph{recollement} (existence d'une section globale à partir de sections locales compatibles sur les intersections deux à deux).
+
+\begin{definition}[Topos des faisceaux]
+On note $\mathrm{PSh}(X) = \Set^{\mathcal{O}(X)^{\mathrm{op}}}$ la catégorie des préfaisceaux d'ensembles sur $X$, et $\mathrm{Sh}(X)$ la sous-catégorie pleine constituée des faisceaux sur $X$. La catégorie $\mathrm{Sh}(X)$ est appelée le \emph{topos des faisceaux sur $X$} (ou topos associé à $X$).
+\end{definition}
+
+L'inclusion naturelle $i : \mathrm{Sh}(X) \hookrightarrow \mathrm{PSh}(X)$ admet un adjoint à gauche $a : \mathrm{PSh}(X) \to \mathrm{Sh}(X)$, appelé \emph{foncteur de faisceautisation} (ou de faisceau associé), qui commute aux limites finies. Cette propriété d'exactitude à gauche fait de $\mathrm{Sh}(X)$ le prototype même d'un \emph{topos de Grothendieck}.
+
+\begin{remark}[Lien avec la topologie]
+La catégorie $\mathrm{Sh}(X)$ capture une grande partie de l'information topologique de $X$. Plus précisément, toute application continue $f : X \to Y$ induit un \emph{morphisme géométrique} $f_* \dashv f^* : \mathrm{Sh}(X) \to \mathrm{Sh}(Y)$, où l'image directe $f_*$ est définie par $(f_* F)(V) = F(f^{-1}(V))$ pour tout ouvert $V \subseteq Y$. De plus, lorsque $X$ et $Y$ sont des espaces sobres, il y a équivalence entre les applications continues $X \to Y$ et les morphismes géométriques $\mathrm{Sh}(X) \to \mathrm{Sh}(Y)$.
+\end{remark}
+
+\subsection{Sites}
+
+Pour étendre la notion de faisceau à des contextes sans espaces topologiques sous-jacents (comme la géométrie algébrique), Grothendieck remplace la notion d'ouvert par une catégorie quelconque munie d'une notion abstraite de recouvrement.
+
+\begin{definition}[Crible]
+Soit $\mathcal{C}$ une petite catégorie et $C \in \mathrm{Ob}(\mathcal{C})$. Un \emph{crible} sur $C$ est un sous-préfaisceau $S \subseteq y(C)$, c'est-à-dire une famille de morphismes de but $C$ stable par précomposition par tout morphisme de $\mathcal{C}$.
+\end{definition}
+
+\begin{definition}[Topologie de Grothendieck et site]
+Une \emph{topologie de Grothendieck} $J$ sur une petite catégorie $\mathcal{C}$ consiste à associer à chaque objet $C \in \mathrm{Ob}(\mathcal{C})$ une collection $J(C)$ de cribles sur $C$ (dits \emph{cribles couvrants}) vérifiant trois axiomes :
+\begin{enumerate}
+    \item \textbf{Maximaux} : pour tout $C$, le crible maximal $y(C)$ appartient à $J(C)$.
+    \item \textbf{Stabilité par changement de base} : si $S \in J(C)$ et $f : D \to C$ est un morphisme de $\mathcal{C}$, alors le crible tiré en arrière $f^*(S) = \{g : E \to D \mid f \circ g \in S\}$ appartient à $J(D)$.
+    \item \textbf{Transitivité (caractère local)} : si $S \in J(C)$ et si $R$ est un crible sur $C$ tel que $f^*(R) \in J(D)$ pour tout $(f : D \to C) \in S$, alors $R \in J(C)$.
+\end{enumerate}
+Un couple $(\mathcal{C}, J)$ formé d'une petite catégorie et d'une topologie de Grothendieck est appelé un \emph{site}.
+\end{definition}
+
+\begin{example}[Exemples classiques de sites]
+\begin{itemize}
+    \item Le site topologique $(\mathcal{O}(X), J_{\mathrm{ouv}})$, où les cribles couvrants sont engendrés par les recouvrements ouverts usuels.
+    \item Les sites étale et de Zariski sur la catégorie des schémas (ou des schémas affines).
+    \item Le site trivial $(\mathcal{C}, J_{\mathrm{triv}})$ (où seul le crible maximal couvre) et la topologie canonique.
+\end{itemize}
+\end{example}
+
+\subsection{Faisceaux et topos associés à un site}
+
+Sur un site quelconque, la condition de faisceau s'exprime élégamment à l'aide du plongement de Yoneda et des cribles couvrants.
+
+\begin{definition}[Faisceau sur un site]
+Soit $(\mathcal{C}, J)$ un site. Un préfaisceau $F \in \widehat{\mathcal{C}}$ est un \emph{$J$-faisceau} si, pour tout objet $C \in \mathrm{Ob}(\mathcal{C})$ et tout crible couvrant $S \in J(C)$, l'application canonique induite par l'inclusion $S \hookrightarrow y(C)$ est une bijection :
+\[
+F(C) \cong \Hom_{\widehat{\mathcal{C}}}(y(C), F) \xrightarrow{\;\sim\;} \Hom_{\widehat{\mathcal{C}}}(S, F).
+\]
+\end{definition}
+
+\begin{definition}[Topos de Grothendieck]
+On note $\mathrm{Sh}(\mathcal{C}, J)$ la sous-catégorie pleine de $\widehat{\mathcal{C}}$ formée des $J$-faisceaux. Une catégorie $\mathcal{E}$ est appelée un \emph{topos de Grothendieck} si elle est équivalente à une catégorie de la forme $\mathrm{Sh}(\mathcal{C}, J)$ pour un certain petit site $(\mathcal{C}, J)$.
+\end{definition}
+
+\begin{theorem}[Faisceautisation et théorème de Giraud]
+\begin{itemize}
+    \item L'inclusion $i : \mathrm{Sh}(\mathcal{C}, J) \hookrightarrow \widehat{\mathcal{C}}$ admet un adjoint à gauche exact à gauche $a : \widehat{\mathcal{C}} \to \mathrm{Sh}(\mathcal{C}, J)$ (construit en deux étapes via le foncteur plus $(-)^+$).
+    \item \textbf{Caractérisation intrinsèque (Giraud)} : une catégorie $\mathcal{E}$ est un topos de Grothendieck si et seulement si elle possède toutes les limites finies et toutes les petites colimites, les colimites sont universelles et disjointes, les relations d'équivalence sont effectives, et $\mathcal{E}$ admet un ensemble générateur.
+\end{itemize}
+\end{theorem}
+
+\subsection{Topos généraux}
+
+L'axiomatisation élémentaire due à Lawvere et Tierney dégage les propriétés purement catégoriques et logiques d'un topos de Grothendieck, sans hypothèse de petitesse ni d'infinitude.
+
+\begin{definition}[Topos élémentaire]
+Un \emph{topos élémentaire} est une catégorie $\mathcal{E}$ vérifiant les trois propriétés suivantes :
+\begin{enumerate}
+    \item $\mathcal{E}$ possède toutes les limites finies (en particulier un objet terminal $\mathbf{1}$ et des produits fibrés) ainsi que toutes les colimites finies.
+    \item $\mathcal{E}$ est \emph{cartésienne fermée} : pour tout objet $A \in \mathrm{Ob}(\mathcal{E})$, le foncteur $- \times A : \mathcal{E} \to \mathcal{E}$ admet un adjoint à droite $(-)^A : \mathcal{E} \to \mathcal{E}$.
+    \item $\mathcal{E}$ possède un \emph{classificateur de sous-objets}, c'est-à-dire un morphisme $\mathrm{vrai} : \mathbf{1} \to \Omega$ tel que tout monomorphisme $m : S \hookrightarrow X$ est le produit fibré de $\mathrm{vrai}$ le long d'un unique morphisme caractéristique $\chi_m : X \to \Omega$.
+\end{enumerate}
+\end{definition}
+
+\begin{itemize}
+    \item \textbf{Hiérarchie} : tout topos de Grothendieck est un topos élémentaire (en particulier $\Set$ et $\mathrm{Sh}(X)$), mais la réciproque est fausse (par exemple la catégorie des ensembles finis $\mathbf{FinSet}$).
+    \item \textbf{Logique interne (langage de Mitchell-Bénabou)} : l'objet $\Omega$ porte une structure interne d'algèbre de Heyting, permettant d'interpréter la logique intuitionniste d'ordre supérieur dans tout topos élémentaire.
+    \item \textbf{Morphismes géométriques} : un morphisme géométrique $f : \mathcal{F} \to \mathcal{E}$ entre topos est la donnée d'une adjonction $f^* \dashv f_*$ avec $f^* : \mathcal{E} \to \mathcal{F}$ exact à gauche.
+\end{itemize}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%
+\section{什么是拓扑斯？}
+%%%%%%%%%%%%%%%%%%%%%%
+
+这一节介绍拓扑斯。但是与上一章相比，这节没有那么数学。
 
 \subsection{集合}
 
@@ -90,20 +296,23 @@
 
 拓扑空间 $X$ 首先是一个集合。但是它有附加的结构。
 这个结构就是一系列给定的子集 $U_1, U_2, \dots$，这里为了简化记号我们用了自然数下标 $1, 2, \dots$ 来枚举；但请记住，它只是对我们对这一系列子集的\emph{临时}命名。
-每个 $U_1, U_2, \dots$ 都称作一个 \emph{开集}。
+每个 $U_1, U_2, \dots$ 都称作一个\emph{开集}。
 我们用花体字母 $\Uscr$ 表示这些给定子集构成的集合。
 拓扑空间本质上意味着两个数据：一个集合 $X$ 和一系列给定的子集构成的集族 $\Uscr$。
 
 即使我们有同一个集合，不同的子集集族也会给出不同的“趋近于”的描述。我们用例子来解释什么叫“趋近于”。数学用词是\emph{收敛于}。
 
+\subsubsection*{数轴上的拓扑}
+
 接下来考虑一个例子，$X = \R$，这是所有实数（无限小数）构成的集合。实数轴通常用一条直线来表示，两端无限延伸。其中我们选定一个点作为原点 $0$；根据远近，直线上每个点都可以用一个实数坐标 $x \in \R$表示。
 
 我们可以来描述一个实数序列 $(x_n)_{n \geq 0}: x_1, x_2, \dots$ 是否\emph{收敛}到 $0$：如果我不断的用放大镜放大实数轴的原点 $0$ 处，我们依然能看到序列的绝大部分元素，也就是说不管我们放多大，我们只会遗漏序列中有限个元素。例如，用一倍放大镜，我们只能看到 $x_3, x_4, x_5, \dots$ 开始的所有数；用两倍放大镜，我看得更加局部，我可能不再能看见 $x_3, x_4, \dots, x_{22}$，但是我能看到 $x_{23}, x_{24}, x_{25}, \dots$ 开始的所有数；用三倍放大镜，我可能看不到前 999 个数，但是我能看到从 $x_{1000}$ 开始的所有数，一个不落。这就是收敛的含义。
 
-这种收敛可以由 $\R$ 的一个子集集族 $\Uscr$ 描述，它由所有的形如开区间并集的集合构成。也就是说每个 $U \in \Uscr$ 都形如
-\[\cdots \cup (a_{-1}, b_{-1}) \cup (a_0, b_0) \cup (a_1, b_1) \cup \cdots\]
-（它可以是一个区间，也可以是两个区间，也可以是无穷个区间，但必须是开区间——不包含端点）。
-借由 $\Uscr_1$，我们可以这样描述“实数序列$(x_n)_{n \geq 0}$ 收敛到 $0$”这件事：任何的 $U \in \Uscr_1$，不论大小，只要 $0 \in U$，那么 $U$ 就包含这个序列从某个位置 $N$ 开始的所有往后数的元素 $x_N, x_{N+1}, \dots$。
+这种收敛可以由 $\R$ 的一个子集集族 $\Uscr$ 描述，它由所有的形如开区间并集的集合构成。也就是说每个 $U \in \Uscr$ 都是一个开区间：
+\[(a, b),\]
+它表示所有大于 $a$ 且小于 $b$ 的所有实数构成的子集；如果 $a=b$，那么 $(a, b)$ 就是空集，什么也不包含。
+
+借由 $\Uscr$，我们可以这样描述“实数序列$(x_n)_{n \geq 0}$ 收敛到 $0$”这件事：任何的 $U \in \Uscr$，不论大小，只要 $0 \in U$，那么 $U$ 就包含这个序列从某个位置 $N$ 开始的所有往后数的元素 $x_N, x_{N+1}, \dots$。
 
 对比前两段的关于收敛的描述：放大镜的描述更加直观，但是它只适用于我们人所理解的“放大”；利用子集集族 $\Uscr$ 的描述非常的逻辑化，不仅适用于这种具体的收敛情况，也适用于很多比较抽象的收敛概念。拓扑空间的一个革命就是脱离开我们肉眼所理解的远近，讲其性质抽象出来用 $\Uscr$ 描述，然后进一步把这种描述延伸到其他的情形。所谓的\emph{拓扑}，指的就是这个放大镜的放大方式，它也同时也由子集集族 $\Uscr$ 来刻画——$\Uscr$ 涵盖了哪些子集，哪些又不涵盖）。
 
@@ -116,6 +325,8 @@
 “挑刺放大镜”对应了另一个子集集族 $\Uscr_\textheiti{挑刺}$，它包含了 $\R$ 的\emph{全部}子集。
 
 对比下来：“挑刺放大镜”比普通放大镜更加地刁钻，用集合来刻画就是说，$\Uscr_\textheiti{挑刺}$ 比 $\Uscr$ 包含更多的子集，允许更加细致、更加刁钻的放大方式。
+
+\subsubsection*{术语总结}
 
 总结来说，我们的术语是这样的：
 \begin{itemize}
@@ -134,6 +345,8 @@
 	
 	\item 一个拓扑比另一个拓扑更加\emph{细}意味着这套放大镜比另一套放大镜能放大得更细、看到更局部的细节。
 \end{itemize}
+
+\subsubsection*{连续映射}
 
 我们还可以考虑拓扑空间之间的映射 $f \colon X \to Y$。
 简单来说，如果对于任何 $X$ 中的收敛序列 $(x_n)_{n \geq 1} \to x$，它在 $Y$ 中的映射像 $(f(x_n))_{n \geq 1}$ 也正好收敛到 $f(x)$，那么我们称这个映射为\emph{连续的}。换句话说，$X$ 上的放大镜必须比 $Y$ 的更加细致；连续映射一定是从一个更加细致的拓扑空间映射到更加粗糙的拓扑空间。
@@ -163,14 +376,90 @@
 	\item 这些事先选定好的元素之间的箭头我们称之为对象之间的\emph{态射}。
 \end{itemize}
 其实态射和作为专有词汇的\emph{箭头}是同义词，它们可以时常互相替换使用。
-除了直观的箭头图像表达，我们也可以用箭头上的符号 $\alpha$ 来表示态射或箭头。
+除了直观的箭头图像表达，我们也可以用箭头上的符号 $\alpha$ 来表示态射或箭头 $x \xrightarrow{\alpha} y$。
 
-我暂时略去不解释箭头所需要满足的性质（箭头的复合律、复合的结合律以及恒同律）。
+我暂时略去不解释箭头所需要满足的性质（箭头的复合律、复合的结合律以及恒同律），因为它们其实是大家都会默许的性质，往往暂时忽略了也没什么关系。
 
-
+补充一点历史：
+20 世纪 40 至 50 年代，塞缪尔·艾伦伯格（Samuel Eilenberg）和美国数学家桑德斯·麦克莱恩（Saunders Mac Lane，范畴论创始人之一）为了研究代数拓扑中的同调论，创立了范畴论（Category Theory）。
+彼时的数学界正经历一场范式转移——从关注数学对象的“内部元素构造”，转向关注对象之间的“外部态射（映射）关系”。
+而接下来要讲到的米田引理则证实了这个转向是合理且有用的。
 
 
 \subsection{米田引理 Lemme de Yoneda}
+
+米田信夫是日本数学家。
+1952 年，22 岁的他从东京大学本科毕业，正值日本数学界在导师弥永昌吉等人的推动下积极恢复与欧美学界的联系。
+一批优秀的日本年轻数学家前往法国和美国访学，其中就包括他。
+彼时的巴黎是全球同调代数与早期范畴论研究最活跃的地方。
+当时同为布尔巴基学派成员的艾伦伯格\footnote{%
+	艾伦伯格是波兰裔美国人，是法国布尔巴基学派第二代成员，并且是该学派首位非法语母语的成员。
+}与亨利·嘉当（Henri Cartan）正在撰写同调代数的奠基巨著 \emph{Homological Algebra} \cite{CartanEilenberg1956}。
+据说，1954 年，24 岁的米田信夫在巴黎火车北站（Gare du Nord）的站台上与麦克莱恩偶遇并交谈。两人在站台上边走边讨论，一直聊到火车开动，米田信夫在此期间向麦克莱恩阐述了这一引理的核心思想；麦克莱恩随后将其命名为\emph{米田引理}\cite[pp.~155--156]{KinoshitaMacLane1998}。
+
+米田引理的内容是：在一个范畴中，任意球对象都完全由它与所有其他对象之间的箭头所决定。
+
+更形象一点说，所有的事物都由其剪影决定；而剪影有千千万，不同角度的剪影才让能让事物的原貌逐渐浮现出来。
+
+Autrement dit, tout objet est déterminé par sa silhouette, qui varie selon les diverses perspectives; les données de toutes ces silhouettes permettent de reconstituer l'identité de l'objet lui-même.
+
+
+\begin{thebibliography}{99}
+	
+	\bibitem[Car18]{caramello2018notion}
+	O.~Caramello,
+	\newblock «~La «~notion unificatrice~» de topos~»,
+	\newblock Exposé présenté au \emph{Séminaire « Lectures grothendieckiennes »},
+	  Département de mathématiques et applications, École Normale Supérieure (ENS), Paris,
+	  6 mars 2018.
+	\newblock Vidéo disponible sur Savoirs ENS et YouTube (\url{https://youtu.be/AlMglai6UQo}).
+	\newblock Texte publié dans les actes \emph{Lectures grothendieckiennes},
+	  coédition Spartacus IDH et Société Mathématique de France, 2021/2022.
+
+	\bibitem[CE56]{CartanEilenberg1956}
+	H.~Cartan and S.~Eilenberg,
+	\emph{Homological Algebra},
+	Princeton Mathematical Series, Vol.~19,
+	Princeton University Press, Princeton, NJ, 1956.
+	\href{https://doi.org/10.1515/9781400883844}{\path{doi:10.1515/9781400883844}}.
+	
+	\bibitem[Con17]{connes2017topo}
+	A.~Connes,
+	\newblock «~Un topo sur les topos~»,
+	\newblock Exposé présenté au \emph{Séminaire « Lectures grothendieckiennes »},
+	  Département de mathématiques et applications, École Normale Supérieure (ENS), Paris,
+	  7 novembre 2017.
+	\newblock Vidéo disponible sur Savoirs ENS et YouTube (\url{https://www.youtube.com/watch?v=LFV4FpfdwEw}).
+	\newblock Texte court publié sur \emph{Tiers Inclus} (transcription de D.~Vella-Chemla, mai 2019) et version longue dans les actes \emph{Lectures grothendieckiennes}, coédition Spartacus IDH et Société Mathématique de France.
+	
+	\bibitem[Con26]{connes2026heritage}
+	A.~Connes,
+	\newblock «~L'héritage d'Alexandre Grothendieck~»,
+	\newblock Entretien avec Mathieu Rouault, \emph{Grand Labo}, 3~mars 2026.
+	\newblock Vidéo YouTube (37 min).
+	\newblock URL: \url{https://youtu.be/0HRB5ceJGOQ}.
+	
+	\bibitem[CGL22]{connes2022ombre}
+	A.~Connes et P.~Gauthier-Lafaye,
+	\newblock \emph{À l'ombre de Grothendieck et de Lacan. Un topos sur l'inconscient},
+	\newblock Paris, Éditions Odile Jacob, 2022, 176~p.
+	\newblock ISBN : 978-2-415-00238-1.
+	
+	\bibitem[Dug15]{dugowson2015topos}
+	S.~Dugowson,
+	\newblock << Topos de Grothendieck>>,
+	\newblock Cours donné aux étudiants du Master LOPHISS (Logique, Philosophie et Histoire des Sciences), Université Paris Diderot (Paris 7), décembre 2014.
+	\newblock Vidéo mise en ligne par C.~Loozen, 12 février 2015, YouTube.
+	\newblock URL: \url{https://youtu.be/4UPoxle9dJI}.
+	
+	\bibitem[KM98]{KinoshitaMacLane1998}
+	Y.~Kinoshita and S.~Mac Lane,
+	\newblock The Yoneda Lemma,
+	\newblock \emph{Mathematica Japonica}, Vol.~47, No.~1 (1998).
+	\newblock \href{https://doi.org/10.11501/10996927}{\path{doi:10.11501/10996927}},
+	\newblock URL: \url{https://www.jams.jp/notice/mj/47-1.html}.
+\end{thebibliography}
+
 
 \end{document}
 
